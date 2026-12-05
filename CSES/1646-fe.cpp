@@ -49,7 +49,7 @@ template<class X, class Y>
         return false;
     }
 
-const int LimN = 1e5 + 5;
+const int LimN = 2e5 + 5;
 ll bit[LimN];
 ll n, q;
 void update(ll pos, ll val) {
