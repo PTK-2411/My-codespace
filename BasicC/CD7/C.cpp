@@ -2,7 +2,7 @@
 =============================
       Author: PTKhoa      
  https://github.com/PTK-2411 
-     13:54:18 26/11/2026     
+     16:34:12 20/11/2026     
 =============================
 */
 #include <bits/stdc++.h>
@@ -29,7 +29,7 @@
 #define enddddd return 0; }
 #define STD using namespace std;
 #define PTK "PTK"
-#define FILE "lem3"
+#define FILE "C"
 STD
 template<class X, class Y>
     bool maximize(X &x, const Y &y) {
@@ -49,9 +49,19 @@ template<class X, class Y>
     }
 
 const int LimN = 1e5 + 5;
-
+msl ms;
 void solve(){
-    
+    ll n, k;
+    cin >> n >> k;
+    vecl a(n + 1);
+    FOR (i, 1, n) {
+        cin >> a[i];
+        ms.insert(a[i]);
+        if (ms.size() >= k) {
+            cout << *ms.begin() << '\n';
+            ms.erase(ms.find(a[i - k + 1]));
+        }
+    }
 }
 ptkqualaga
     int numtest = 1; // cin>>numtest;
