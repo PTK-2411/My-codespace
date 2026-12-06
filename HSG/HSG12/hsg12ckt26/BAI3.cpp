@@ -51,21 +51,30 @@ template<class X, class Y>
 
 const int LimN = 1e5 + 5;
 
-void solve(){
+void solve() {
     str s;
     cin >> s;
+    ll n = s.size();
     ll ans = 1;
-    FOR (i, 0, s.size() - 1) {
-        str x = "", y = "";
-        FOR (j, i, s.size() - 1) {
-            x = x + s[j];
-            y = s[j] + y;
-            if (x == y) maximize(ans, x.size());
+    FOR (i, 0, n - 1) {
+        ll l = i, r = i;
+        while (l >= 0 && r < n && s[l] == s[r]) {
+            maximize(ans, (r - l + 1));
+            l--;
+            r++;
+        }
+        l = i;
+        r = i + 1;
+        while (l >= 0 && r < n && s[l] == s[r]) {
+            maximize(ans, (r - l + 1));
+            l--;
+            r++;
         }
     }
     cout << ans;
 }
+
 ptkqualaga
     int numtest = 1; // cin>>numtest;
-    while(numtest--) solve();
+    while (numtest--) solve();
 enddddd
