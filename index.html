@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <meta name="theme-color" content="#0b1020">
+  <title>OJ Library</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #11182a;
+      --panel-soft: #151e33;
+      --line: #25314a;
+      --text: #eef3ff;
+      --muted: #9aa8c2;
+      --accent: #8b9cff;
+      --accent-strong: #b4a1ff;
+      --green: #70e1bd;
+      --shadow: 0 20px 60px #02061766;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 82% -15%, #574bba30, transparent 38rem),
+        radial-gradient(ellipse at -10% 12%, #168d8a1c, transparent 34rem),
+        var(--bg);
+    }
+
+    button, input, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; text-decoration: none; }
+
+    .shell { width: min(1240px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 78px;
+      border-bottom: 1px solid #ffffff0d;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; letter-spacing: -.03em; }
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 1px solid #aeb8ff55;
+      border-radius: 12px;
+      color: #d3ccff;
+      background: linear-gradient(145deg, #7169dd44, #1bc7a51a);
+      box-shadow: inset 0 1px #ffffff25;
+      font-size: 15px;
+    }
+    .top-note { color: var(--muted); font-size: 13px; }
+
+    .hero { padding: 48px 0 30px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #bcb9ff;
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { width: 7px; height: 7px; border-radius: 50%; background: var(--green); content: ""; box-shadow: 0 0 15px #70e1bd99; }
+    h1 { margin: 13px 0 10px; font-size: clamp(32px, 5vw, 52px); letter-spacing: -.055em; line-height: 1.05; }
+    .hero p { max-width: 650px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.7; }
+
+    .folder-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; padding: 3px 0 56px; }
+    .folder-card {
+      display: flex;
+      min-height: 132px;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(145deg, #171f35e8, #101729e8);
+      box-shadow: 0 8px 26px #00000018;
+      transition: transform .16s, border-color .16s, background .16s;
+    }
+    .folder-card:hover { transform: translateY(-2px); border-color: #858fff77; background: linear-gradient(145deg, #222b49, #121a2d); }
+    .folder-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .folder-card h2 { margin: 0; font-size: 19px; letter-spacing: -.025em; }
+    .folder-path { margin-top: 6px; color: var(--muted); font-size: 11px; }
+    .folder-count { display: inline-flex; align-items: center; min-height: 25px; padding: 4px 8px; border: 1px solid #8995ff3d; border-radius: 999px; color: #c4c6ff; background: #8995ff12; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .folder-card-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 18px; color: #a9b5ce; font-size: 12px; }
+    .folder-arrow { color: #b7baff; font-size: 17px; }
+    .catalog-back { display: inline-flex; align-items: center; gap: 7px; margin: -4px 0 19px; color: #aeb8d0; font-size: 12px; }
+    .catalog-back:hover { color: white; }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) 190px auto;
+      gap: 11px;
+      margin: 24px 0 20px;
+    }
+    .search-wrap { position: relative; }
+    .search-icon { position: absolute; top: 50%; left: 15px; color: #8391ad; transform: translateY(-50%); pointer-events: none; }
+    .search, .platform-select {
+      width: 100%;
+      height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      outline: none;
+      color: var(--text);
+      background: #11182ae8;
+      transition: border-color .18s, box-shadow .18s;
+    }
+    .search { padding: 0 15px 0 43px; }
+    .platform-select { padding: 0 13px; }
+    .search:focus, .platform-select:focus { border-color: #8995ffb3; box-shadow: 0 0 0 3px #8995ff1c; }
+    .search::placeholder { color: #75839e; }
+    .result-count { display: flex; align-items: center; justify-content: flex-end; color: var(--muted); font-size: 13px; white-space: nowrap; }
+
+    .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 23px; align-items: start; padding-bottom: 60px; }
+    .sidebar { position: sticky; top: 18px; padding: 17px 14px; border: 1px solid var(--line); border-radius: 16px; background: #101729d9; box-shadow: var(--shadow); }
+    .side-heading { margin: 1px 5px 11px; color: #8190ac; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tag-filter, .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 28px;
+      padding: 4px 9px;
+      border: 1px solid #7380a52e;
+      border-radius: 999px;
+      color: #bfcbdf;
+      background: #1b2540a1;
+      font-size: 11px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .tag-filter:hover, .tag-filter.active { border-color: #969cff99; color: #e8e8ff; background: #706fe333; }
+    .tag-filter .tag-count { color: #8190ac; font-size: 10px; }
+    .tag-pill { min-height: 24px; padding: 3px 8px; color: #c5caff; background: #5e64cc20; cursor: default; }
+    .side-empty { color: #76839b; font-size: 12px; line-height: 1.6; }
+    .side-divider { height: 1px; margin: 17px 0; background: var(--line); }
+    .side-tip { margin: 0 5px; color: #7f8ca5; font-size: 11px; line-height: 1.65; }
+
+    .list-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 2px 2px 12px; }
+    .list-title { margin: 0; font-size: 16px; font-weight: 730; letter-spacing: -.02em; }
+    .clear-filter { padding: 6px 9px; border: 0; border-radius: 8px; color: #b5baff; background: transparent; font-size: 12px; cursor: pointer; }
+    .clear-filter:hover { background: #969cff18; }
+    .problem-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .problem-card {
+      display: flex;
+      min-height: 113px;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: linear-gradient(145deg, #141d31e8, #101729e8);
+      box-shadow: 0 5px 20px #00000012;
+      transition: transform .16s, border-color .16s, background .16s;
+    }
+    .problem-card:hover { transform: translateY(-2px); border-color: #858fff77; background: linear-gradient(145deg, #1b2540, #121a2d); }
+    .card-main { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .problem-id { margin: 0; font-size: 18px; font-weight: 760; letter-spacing: -.025em; overflow-wrap: anywhere; }
+    .problem-context { margin-top: 5px; color: var(--muted); font-size: 11px; }
+    .open-mark { display: grid; width: 28px; height: 28px; flex: 0 0 auto; place-items: center; border: 1px solid #8995ff3d; border-radius: 9px; color: #b9baff; background: #8995ff12; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; min-height: 24px; margin-top: 13px; }
+    .no-tags { color: #71809a; font-size: 11px; }
+    .empty-state { grid-column: 1 / -1; padding: 45px 20px; border: 1px dashed #34415d; border-radius: 16px; color: var(--muted); text-align: center; }
+
+    .detail { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #101729ed; box-shadow: var(--shadow); }
+    .detail-top { padding: 23px 24px 18px; border-bottom: 1px solid var(--line); background: linear-gradient(120deg, #28254a55, transparent 65%); }
+    .back-link { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 18px; color: #aeb8d0; font-size: 12px; }
+    .back-link:hover { color: white; }
+    .detail-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+    .detail-title { margin: 0; font-size: clamp(25px, 4vw, 36px); letter-spacing: -.045em; overflow-wrap: anywhere; }
+    .detail-context { margin-top: 7px; color: var(--muted); font-size: 13px; }
+    .detail-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+    .source-area { padding: 18px 22px 22px; }
+    .source-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 12px; }
+    .source-label { color: #aab6cf; font-size: 12px; font-weight: 700; }
+    .variant-select { max-width: 100%; min-height: 34px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--text); background: var(--panel-soft); font-size: 12px; }
+    .code-wrap { max-height: 72vh; overflow: auto; border: 1px solid #293650; border-radius: 12px; background: #090e19; }
+    pre { min-width: max-content; margin: 0; padding: 17px 19px; color: #d4ddf2; font: 12.5px/1.65 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; tab-size: 4; }
+    .load-state { padding: 30px 18px; color: var(--muted); text-align: center; font-size: 13px; }
+    .error-state { color: #ffb6bc; }
+    .footer { padding: 20px 0 32px; border-top: 1px solid #ffffff0d; color: #73809a; font-size: 11px; text-align: center; }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 28px, 620px); }
+      .hero { padding-top: 34px; }
+      .folder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toolbar { grid-template-columns: 1fr 145px; }
+      .result-count { grid-column: 1 / -1; justify-content: flex-start; padding-left: 2px; }
+      .layout { grid-template-columns: 1fr; gap: 15px; }
+      .sidebar { position: static; }
+      .problem-list { grid-template-columns: 1fr; }
+      .problem-card { min-height: 100px; }
+      .detail-top { padding: 19px 17px 16px; }
+      .source-area { padding: 14px 12px 15px; }
+      .source-toolbar { align-items: flex-start; flex-direction: column; }
+      .code-wrap { max-height: 68vh; }
+    }
+    @media (max-width: 390px) {
+      .folder-grid { grid-template-columns: 1fr; }
+      .toolbar { grid-template-columns: 1fr; }
+      .result-count { grid-column: auto; }
+      .top-note { max-width: 100px; text-align: right; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" data-home>
+        <span class="brand-mark">&lt;/&gt;</span>
+        <span>OJ Library</span>
+      </a>
+      <span class="top-note">PTKhoa · Problem archive</span>
+    </header>
+
+    <main>
+      <section id="home-view">
+        <div class="hero">
+          <div class="eyebrow">Programming archive</div>
+          <h1>Chọn thư mục bài.</h1>
+          <p>Chọn nền tảng để xem danh sách lời giải. Các tag giúp phân loại thuật toán, còn đường dẫn bài nằm trong thư mục tương ứng.</p>
+        </div>
+        <div id="folder-grid" class="folder-grid"></div>
+      </section>
+
+      <section id="catalog-view" hidden>
+        <a class="catalog-back" href="/" data-home>← Tất cả thư mục</a>
+        <div class="hero">
+          <div class="eyebrow">Programming archive</div>
+          <h1 id="catalog-title">Tìm bài, xem lời giải.</h1>
+          <p id="catalog-description">Kho bài tập được sắp theo nền tảng và chủ đề. Chọn tag để lọc nhanh.</p>
+        </div>
+
+        <div class="toolbar">
+          <label class="search-wrap">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="search" class="search" type="search" placeholder="Tìm mã bài, nền tảng, thư mục..." autocomplete="off">
+          </label>
+          <select id="platform" class="platform-select" aria-label="Lọc theo nền tảng">
+            <option value="">Tất cả nền tảng</option>
+          </select>
+          <div id="result-count" class="result-count" aria-live="polite"></div>
+        </div>
+
+        <div class="layout">
+          <aside class="sidebar">
+            <div class="side-heading">Lọc theo tag</div>
+            <div id="tag-list" class="tag-list"></div>
+            <div class="side-divider"></div>
+            <p class="side-tip">Tag lấy từ hậu tố tên file, ví dụ <code>-dfs</code>, <code>-bfs</code>, <code>-fe</code>, <code>-seg</code>. Bấm tag để lọc; URL bài vẫn không có tag.</p>
+          </aside>
+          <section aria-label="Danh sách bài">
+            <div class="list-head">
+              <h2 class="list-title">Danh sách bài</h2>
+              <button id="clear-filter" class="clear-filter" type="button" hidden>Xóa bộ lọc</button>
+            </div>
+            <div id="problem-list" class="problem-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="detail-view" hidden></section>
+    </main>
+    <footer class="footer">Bài được tải từ source trong repository · Ví dụ đường dẫn: <code>/cses/1192</code></footer>
+  </div>
+
+  <script>
+    "use strict";
+
+    const SOURCE_FILES = `
+BasicC/CD10/A.cpp
+BasicC/CD21/A0.cpp
+BasicC/CD21/A-fe.cpp
+BasicC/CD21/A-seg.cpp
+BasicC/CD21/B.cpp
+BasicC/CD6/C.PILOT.cpp
+BasicC/CD6/D.BOCSOI.cpp
+BasicC/CD6/E.COOKIES.cpp
+BasicC/CD6/F.MEDIAN.cpp
+BasicC/CD6/G.MULTIPLICATION.cpp
+BasicC/CD6/H.treasure.cpp
+BasicC/CD6/I.ARRAYEMPTYING.cpp
+BasicC/CD7/A.cpp
+BasicC/CD7/B.cpp
+BasicC/CD7/C.cpp
+BasicC/CD7/D.cpp
+BasicC/CD7/E.cpp
+BasicC/CD7/F.cpp
+BasicC/CD7/G.cpp
+BasicC/CD7/H.cpp
+BasicC/CD7/I.cpp
+BasicC/CD7/J.cpp
+BasicC/CD7/K.cpp
+BasicC/CD7/L.cpp
+BasicC/CD7/M.cpp
+BasicC/CD7/N.cpp
+BasicC/CD7/O.cpp
+BasicC/CD7/P.cpp
+BasicC/CD7/Q.cpp
+BasicC/CD7/R.cpp
+Codeforces/1030A.cpp
+Codeforces/1071.cpp
+Codeforces/10A.cpp
+Codeforces/110A.cpp
+Codeforces/112A.cpp
+Codeforces/116A.cpp
+Codeforces/118A.cpp
+Codeforces/11A.cpp
+Codeforces/11B.cpp
+Codeforces/122A.cpp
+Codeforces/1328A.cpp
+Codeforces/1335A.cpp
+Codeforces/133A.cpp
+Codeforces/1352A.cpp
+Codeforces/1352B.cpp
+Codeforces/1352C.cpp
+Codeforces/1352D.cpp
+Codeforces/1352E.cpp
+Codeforces/136A.cpp
+Codeforces/13A.cpp
+Codeforces/144A.cpp
+Codeforces/1475A.cpp
+Codeforces/148A.cpp
+Codeforces/155A.cpp
+Codeforces/158A.cpp
+Codeforces/158B.cpp
+Codeforces/160A.cpp
+Codeforces/1703A.cpp
+Codeforces/1742A.cpp
+Codeforces/1791A.cpp
+Codeforces/1850A.cpp
+Codeforces/1850B.cpp
+Codeforces/1850C.cpp
+Codeforces/1850D.cpp
+Codeforces/1996A.cpp
+Codeforces/1999A.cpp
+Codeforces/1A.cpp
+Codeforces/2008A.cpp
+Codeforces/200B.cpp
+Codeforces/2167A.cpp
+Codeforces/2167B.cpp
+Codeforces/2167C.cpp
+Codeforces/2167D.cpp
+Codeforces/2167G.cpp
+Codeforces/21A.cpp
+Codeforces/2285A.cpp
+Codeforces/2288A.cpp
+Codeforces/2288B1.cpp
+Codeforces/2288C.cpp
+Codeforces/228A.cpp
+Codeforces/2290A.cpp
+Codeforces/230B.cpp
+Codeforces/231A.cpp
+Codeforces/236A.cpp
+Codeforces/25A.cpp
+Codeforces/263A.cpp
+Codeforces/266A.cpp
+Codeforces/266B.cpp
+Codeforces/268A.cpp
+Codeforces/271A.cpp
+Codeforces/279B.cpp
+Codeforces/281A.cpp
+Codeforces/282A.cpp
+Codeforces/318A.cpp
+Codeforces/339A.cpp
+Codeforces/344A.cpp
+Codeforces/405A.cpp
+Codeforces/41A.cpp
+Codeforces/443A.cpp
+Codeforces/467A.cpp
+Codeforces/469A.cpp
+Codeforces/479A.cpp
+Codeforces/486A.cpp
+Codeforces/492B.cpp
+Codeforces/4A.cpp
+Codeforces/4B.cpp
+Codeforces/4C.cpp
+Codeforces/50A.cpp
+Codeforces/50B.cpp
+Codeforces/510A.cpp
+Codeforces/520A.cpp
+Codeforces/546A.cpp
+Codeforces/580A.cpp
+Codeforces/58A.cpp
+Codeforces/59A.cpp
+Codeforces/600B.cpp
+Codeforces/617A.cpp
+Codeforces/61A.cpp
+Codeforces/677A.cpp
+Codeforces/69A.cpp
+Codeforces/702C.cpp
+Codeforces/705A.cpp
+Codeforces/71A.cpp
+Codeforces/734A.cpp
+Codeforces/785A.cpp
+Codeforces/791A.cpp
+Codeforces/96A.cpp
+Codeforces/977A.cpp
+Codeforces/996A.cpp
+CSES/1068.cpp
+CSES/1069.cpp
+CSES/1070.cpp
+CSES/1071.cpp
+CSES/1072.cpp
+CSES/1073.cpp
+CSES/1074.cpp
+CSES/1083.cpp
+CSES/1084.cpp
+CSES/1090.cpp
+CSES/1091.cpp
+CSES/1092.cpp
+CSES/1094.cpp
+CSES/1141.cpp
+CSES/1163.cpp
+CSES/1192-dfs.cpp
+CSES/1617.cpp
+CSES/1618.cpp
+CSES/1619.cpp
+CSES/1620.cpp
+CSES/1621.cpp
+CSES/1622.cpp
+CSES/1623.cpp
+CSES/1629.cpp
+CSES/1632.cpp
+CSES/1633.cpp
+CSES/1634.cpp
+CSES/1635.cpp
+CSES/1640.cpp
+CSES/1643.cpp
+CSES/1644.cpp
+CSES/1646-fe.cpp
+CSES/1648-fe.cpp
+CSES/1651-fe.cpp
+CSES/1749-fe.cpp
+CSES/1754.cpp
+CSES/1755.cpp
+CSES/2162.cpp
+CSES/2165.cpp
+CSES/2183.cpp
+CSES/2205.cpp
+CSES/2216.cpp
+CSES/2431.cpp
+CSES/3220.cpp
+CSES/3221.cpp
+CSES/3399.cpp
+DHBB/DX01-10/dhbb26_dx01_10_a.cpp
+DHBB/DX01-10/dhbb26_dx01_10_b.cpp
+HSG/HSG12/De-on-tap-hsg12-ckt-01/BAI1.cpp
+HSG/HSG12/De-on-tap-hsg12-ckt-02/BAI1.cpp
+HSG/HSG12/De-on-tap-hsg12-ckt-02/BAI2.cpp
+HSG/HSG12/De-on-tap-hsg12-ckt-02/BAI3.cpp
+HSG/HSG12/De-on-tap-hsg12-ckt-02/BAI4.cpp
+HSG/HSG12/De-on-tap-hsg12-ckt-03/BAI1.cpp
+HSG/HSG12/De-on-tap-hsg12-ckt-03/BAI2.cpp
+HSG/HSG12/hai-phong-hsg12-26/CBAI1.cpp
+HSG/HSG12/hai-phong-hsg12-26/CBAI2.cpp
+HSG/HSG12/hsg12c3kt26/SODEP.cpp
+HSG/HSG12/hsg12c3kt26/XAUNGOAC.cpp
+HSG/HSG12/hsg12c3kt26/XETHUGOM.cpp
+HSG/HSG12/hsg12ckt26/BAI1.cpp
+HSG/HSG12/hsg12ckt26/BAI2.cpp
+HSG/HSG12/hsg12ckt26/BAI3.cpp
+HSG/HSG12/quang-ngai-hsg12-26/BAI1.cpp
+HSG/HSG12/quang-tri-hsg12-26/CHIADOI.cpp
+HSG/HSG12/quang-tri-hsg12-26/HOADANG.cpp
+HSG/HSG12/quang-tri-hsg12-26/LOINHUAN.cpp
+HSG/HSG12/tuyen-quang-hsg12-26/CAPCHAN.cpp
+HSG/HSG12/tuyen-quang-hsg12-26/TONGUOC.cpp
+HSG/HSG9/hd23-24/CAU1.cpp
+HSG/HSG9/hd23-24/CAU2.cpp
+HSG/HSG9/hd23-24/CAU3.cpp
+HSG/HSG9/hd23-24/CAU4.cpp
+HSG/HSG9/hd23-24/CAU5.cpp
+HSG/HSG9/pt25-26/BAI1.cpp
+HSG/HSG9/pt25-26/BAI2.cpp
+luogu/P1000.cpp
+luogu/P1001.cpp
+ojchuyentinpro/concerttic.cpp
+ojchuyentinpro/mincoins.cpp
+ojchuyentinpro/rmdigits.cpp
+ojchuyentinpro/tq_hsg9_26_c.cpp
+VNOIOJ/qbsquare.cpp
+csatoj/c01_1d_01.cpp
+csatoj/c01_1d_02.cpp
+csatoj/c01_1d_03.cpp
+csatoj/c01_2d_01.cpp
+csatoj/cac_moc_goc.cpp
+    `.trim().split(/\s+/);
+
+    const TAGS = new Set([
+      "bfs", "dfs", "dp", "fe", "fenwick", "greedy", "seg", "segment-tree",
+      "dijkstra", "mst", "graph", "tree", "binary-search", "two-pointers",
+      "prefix-sum", "math", "number-theory", "combinatorics", "backtracking",
+      "sorting", "implementation", "constructive"
+    ]);
+
+    const PLATFORM_NAMES = {
+      BasicC: "BasicC",
+      Codeforces: "Codeforces",
+      CSES: "CSES",
+      DHBB: "DHBB",
+      HSG: "HSG",
+      VNOIOJ: "VNOI OJ",
+      csatoj: "CSAT OJ",
+      luogu: "Luogu",
+      ojchuyentinpro: "OJ Chuyên Tin"
+    };
+
+    const slugify = (value) => value
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+
+    const parsedFiles = SOURCE_FILES.map((file) => {
+      const parts = file.split("/");
+      const platform = parts[0];
+      const filename = parts.at(-1);
+      const stem = filename.replace(/\.cpp$/i, "");
+      const match = stem.match(/-([a-z0-9-]+)$/i);
+      const tag = match && TAGS.has(match[1].toLowerCase()) ? match[1].toLowerCase() : "";
+      const problemId = tag ? stem.slice(0, -(tag.length + 1)) : stem;
+      const directory = parts.slice(0, -1).join("/");
+      return {
+        file,
+        platform,
+        platformName: PLATFORM_NAMES[platform] || platform,
+        directory,
+        context: parts.slice(1, -1).join(" / "),
+        problemId,
+        tag,
+        key: `${directory}/${problemId}`.toLowerCase()
+      };
+    });
+
+    const grouped = new Map();
+    for (const file of parsedFiles) {
+      if (!grouped.has(file.key)) {
+        grouped.set(file.key, {
+          key: file.key,
+          problemId: file.problemId,
+          platform: file.platform,
+          platformName: file.platformName,
+          context: file.context,
+          directory: file.directory,
+          tags: new Set(),
+          variants: []
+        });
+      }
+      const problem = grouped.get(file.key);
+      if (file.tag) problem.tags.add(file.tag);
+      problem.variants.push({ file: file.file, tag: file.tag });
+    }
+
+    const problems = [...grouped.values()];
+    const usedRoutes = new Set();
+    for (const problem of problems) {
+      const directoryParts = problem.directory.split("/").slice(1);
+      const routeParts = [
+        slugify(problem.platform),
+        ...directoryParts.map(slugify),
+        slugify(problem.problemId)
+      ];
+      let routePath = `/${routeParts.join("/")}`;
+      let suffix = 2;
+      while (usedRoutes.has(routePath)) {
+        routeParts[routeParts.length - 1] = `${slugify(problem.problemId)}-${suffix++}`;
+        routePath = `/${routeParts.join("/")}`;
+      }
+      usedRoutes.add(routePath);
+      problem.routePath = routePath;
+      problem.tags = [...problem.tags].sort();
+      problem.variants.sort((a, b) => a.file.localeCompare(b.file));
+      problem.searchText = [
+        problem.problemId,
+        problem.platformName,
+        problem.context,
+        problem.directory,
+        ...problem.tags,
+        ...problem.variants.map((variant) => variant.file)
+      ].join(" ").toLowerCase();
+    }
+
+    const byRoute = new Map(problems.map((problem) => [problem.routePath.toLowerCase(), problem]));
+    const tagCounts = new Map();
+    const platformCounts = new Map();
+    const platformRoutes = new Map();
+    for (const problem of problems) {
+      platformCounts.set(problem.platform, (platformCounts.get(problem.platform) || 0) + 1);
+      platformRoutes.set(`/${slugify(problem.platform)}`, problem.platform);
+      for (const tag of problem.tags) tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+    }
+
+    const homeView = document.querySelector("#home-view");
+    const catalogView = document.querySelector("#catalog-view");
+    const detailView = document.querySelector("#detail-view");
+    const folderGrid = document.querySelector("#folder-grid");
+    const problemList = document.querySelector("#problem-list");
+    const catalogTitle = document.querySelector("#catalog-title");
+    const catalogDescription = document.querySelector("#catalog-description");
+    const searchInput = document.querySelector("#search");
+    const platformSelect = document.querySelector("#platform");
+    const tagList = document.querySelector("#tag-list");
+    const resultCount = document.querySelector("#result-count");
+    const clearFilter = document.querySelector("#clear-filter");
+    let activeTag = "";
+    let activePlatform = "";
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    function renderFilters() {
+      const platforms = [...platformCounts.keys()].sort((a, b) =>
+        PLATFORM_NAMES[a].localeCompare(PLATFORM_NAMES[b], "vi")
+      );
+      platformSelect.innerHTML = '<option value="">Tất cả nền tảng</option>' +
+        platforms.map((platform) =>
+          `<option value="${escapeHtml(platform)}">${escapeHtml(PLATFORM_NAMES[platform])} · ${platformCounts.get(platform)}</option>`
+        ).join("");
+
+      const tags = [...tagCounts.keys()].sort();
+      const scopedTagCounts = new Map();
+      for (const problem of problems) {
+        if (activePlatform && problem.platform !== activePlatform) continue;
+        for (const tag of problem.tags) scopedTagCounts.set(tag, (scopedTagCounts.get(tag) || 0) + 1);
+      }
+      tagList.innerHTML = tags.length
+        ? `<button class="tag-filter ${activeTag ? "" : "active"}" type="button" data-tag="">Tất cả <span class="tag-count">${activePlatform ? platformCounts.get(activePlatform) : problems.length}</span></button>` +
+          tags.filter((tag) => scopedTagCounts.has(tag)).map((tag) =>
+            `<button class="tag-filter ${activeTag === tag ? "active" : ""}" type="button" data-tag="${escapeHtml(tag)}">#${escapeHtml(tag)} <span class="tag-count">${scopedTagCounts.get(tag)}</span></button>`
+          ).join("")
+        : '<span class="side-empty">Chưa có tag trong tên file.</span>';
+    }
+
+    function renderList() {
+      const query = searchInput.value.trim().toLowerCase();
+      const visible = problems
+        .filter((problem) => !query || problem.searchText.includes(query))
+        .filter((problem) => !activePlatform || problem.platform === activePlatform)
+        .filter((problem) => !activeTag || problem.tags.includes(activeTag))
+        .sort((a, b) => {
+          const platformCompare = a.platformName.localeCompare(b.platformName, "vi");
+          return platformCompare || a.problemId.localeCompare(b.problemId, "vi", { numeric: true });
+        });
+
+      resultCount.textContent = `${visible.length} / ${problems.length} bài`;
+      clearFilter.hidden = !(query || activeTag);
+      problemList.innerHTML = visible.length
+        ? visible.map((problem) => `
+          <a class="problem-card" href="${escapeHtml(problem.routePath)}" data-route="${escapeHtml(problem.routePath)}">
+            <div class="card-main">
+              <div>
+                <h3 class="problem-id">${escapeHtml(problem.problemId)}</h3>
+                <div class="problem-context">${escapeHtml(problem.platformName)}${problem.context ? ` · ${escapeHtml(problem.context)}` : ""}</div>
+              </div>
+              <span class="open-mark" aria-hidden="true">↗</span>
+            </div>
+            <div class="card-tags">${problem.tags.length
+              ? problem.tags.map((tag) => `<span class="tag-pill">#${escapeHtml(tag)}</span>`).join("")
+              : '<span class="no-tags">Chưa gắn tag</span>'}</div>
+          </a>
+        `).join("")
+        : '<div class="empty-state">Không tìm thấy bài phù hợp. Hãy thử từ khóa hoặc bộ lọc khác.</div>';
+
+      renderFilters();
+    }
+
+    function renderHome() {
+      homeView.hidden = false;
+      catalogView.hidden = true;
+      detailView.hidden = true;
+
+      const platforms = [...platformCounts.keys()].sort((a, b) =>
+        PLATFORM_NAMES[a].localeCompare(PLATFORM_NAMES[b], "vi")
+      );
+      folderGrid.innerHTML = platforms.map((platform) => {
+        const platformSlug = slugify(platform);
+        const tags = [...new Set(problems
+          .filter((problem) => problem.platform === platform)
+          .flatMap((problem) => problem.tags))].sort();
+        return `
+          <a class="folder-card" href="/${platformSlug}" data-route="/${platformSlug}">
+            <div class="folder-card-top">
+              <div>
+                <h2>${escapeHtml(PLATFORM_NAMES[platform])}</h2>
+                <div class="folder-path">/${escapeHtml(platformSlug)}</div>
+              </div>
+              <span class="folder-count">${platformCounts.get(platform)} bài</span>
+            </div>
+            <div class="folder-card-bottom">
+              <span>${tags.length ? tags.slice(0, 4).map((tag) => `#${escapeHtml(tag)}`).join(" · ") : "Chưa có tag"}</span>
+              <span class="folder-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>`;
+      }).join("");
+    }
+
+    function renderPlatform(platform) {
+      activePlatform = platform;
+      activeTag = "";
+      platformSelect.value = platform;
+      catalogTitle.textContent = PLATFORM_NAMES[platform];
+      catalogDescription.textContent = `${platformCounts.get(platform)} bài trong thư mục /${slugify(platform)}. Tìm kiếm hoặc lọc theo tag để mở lời giải.`;
+      homeView.hidden = true;
+      catalogView.hidden = false;
+      detailView.hidden = true;
+      renderList();
+    }
+
+    function renderProblem(problem) {
+      if (!problem) {
+        homeView.hidden = true;
+        catalogView.hidden = true;
+        detailView.hidden = false;
+        detailView.innerHTML = `
+          <div class="detail">
+            <div class="detail-top">
+              <a class="back-link" href="/" data-home>← Danh sách bài</a>
+              <h1 class="detail-title">Không tìm thấy bài</h1>
+              <p class="detail-context">Đường dẫn này không khớp với bài nào trong danh mục.</p>
+            </div>
+          </div>`;
+        return;
+      }
+
+      homeView.hidden = true;
+      catalogView.hidden = true;
+      detailView.hidden = false;
+      const variantOptions = problem.variants.map((variant, index) => {
+        const label = variant.tag ? `#${variant.tag} · ${variant.file}` : variant.file;
+        return `<option value="${index}">${escapeHtml(label)}</option>`;
+      }).join("");
+      detailView.innerHTML = `
+        <article class="detail">
+          <div class="detail-top">
+            <a class="back-link" href="/${slugify(problem.platform)}" data-route="/${slugify(problem.platform)}">← ${escapeHtml(PLATFORM_NAMES[problem.platform])}</a>
+            <div class="detail-title-row">
+              <div>
+                <h1 class="detail-title">${escapeHtml(problem.problemId)}</h1>
+                <div class="detail-context">${escapeHtml(problem.platformName)}${problem.context ? ` · ${escapeHtml(problem.context)}` : ""}</div>
+              </div>
+              <span class="open-mark" aria-hidden="true">OJ</span>
+            </div>
+            <div class="detail-tags">${problem.tags.length
+              ? problem.tags.map((tag) => `<span class="tag-pill">#${escapeHtml(tag)}</span>`).join("")
+              : '<span class="no-tags">Chưa gắn tag</span>'}</div>
+          </div>
+          <div class="source-area">
+            <div class="source-toolbar">
+              <span class="source-label">Lời giải C++${problem.variants.length > 1 ? ` · ${problem.variants.length} phiên bản` : ""}</span>
+              ${problem.variants.length > 1 ? `<select class="variant-select" aria-label="Chọn phiên bản">${variantOptions}</select>` : ""}
+            </div>
+            <div class="code-wrap"><div class="load-state">Đang tải source...</div></div>
+          </div>
+        </article>`;
+
+      const codeWrap = detailView.querySelector(".code-wrap");
+      const variantSelect = detailView.querySelector(".variant-select");
+      const loadVariant = async (index) => {
+        const variant = problem.variants[index];
+        codeWrap.innerHTML = '<div class="load-state">Đang tải source...</div>';
+        try {
+          const response = await fetch(variant.file);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const source = await response.text();
+          codeWrap.innerHTML = `<pre><code>${escapeHtml(source)}</code></pre>`;
+        } catch (error) {
+          codeWrap.innerHTML = `<div class="load-state error-state">Không tải được ${escapeHtml(variant.file)}. Hãy mở trang qua HTTP server từ thư mục gốc của repository.<br><small>${escapeHtml(error.message)}</small></div>`;
+        }
+      };
+      if (variantSelect) variantSelect.addEventListener("change", () => loadVariant(Number(variantSelect.value)));
+      loadVariant(0);
+    }
+
+    function navigate(path, replace = false) {
+      if (replace) history.replaceState({}, "", path);
+      else history.pushState({}, "", path);
+      renderRoute();
+    }
+
+    function renderRoute() {
+      const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
+      const platform = platformRoutes.get(pathname.toLowerCase());
+      const problem = byRoute.get(pathname.toLowerCase());
+
+      if (pathname === "/") renderHome();
+      else if (platform) renderPlatform(platform);
+      else if (problem) renderProblem(problem);
+      else {
+        homeView.hidden = true;
+        catalogView.hidden = true;
+        detailView.hidden = false;
+        detailView.innerHTML = `
+          <div class="detail">
+            <div class="detail-top">
+              <a class="back-link" href="/" data-home>← Tất cả thư mục</a>
+              <h1 class="detail-title">Không tìm thấy bài</h1>
+              <p class="detail-context">Đường dẫn này không khớp với bài nào trong danh mục.</p>
+            </div>
+          </div>`;
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    document.addEventListener("click", (event) => {
+      const tagButton = event.target.closest("[data-tag]");
+      if (tagButton) {
+        activeTag = tagButton.dataset.tag;
+        renderList();
+        return;
+      }
+
+      const routeLink = event.target.closest("[data-route]");
+      if (routeLink && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+        event.preventDefault();
+        navigate(routeLink.dataset.route);
+        return;
+      }
+
+      if (event.target.closest("[data-home]")) {
+        event.preventDefault();
+        navigate("/");
+      }
+    });
+
+    searchInput.addEventListener("input", renderList);
+    platformSelect.addEventListener("change", () => {
+      const platform = platformSelect.value;
+      navigate(platform ? `/${slugify(platform)}` : "/");
+    });
+    clearFilter.addEventListener("click", () => {
+      searchInput.value = "";
+      activeTag = "";
+      renderList();
+    });
+    window.addEventListener("popstate", renderRoute);
+
+    renderRoute();
+  </script>
+</body>
+</html>
