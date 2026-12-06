@@ -58,3 +58,11 @@ ptkqualaga
     int numtest = 1; // cin>>numtest;
     while(numtest--) solve();
 enddddd
+
+/*
+=============================
+           ACCEPT            
+     19:02:56 01/12/2026     
+  Tổng thời gian: 00:01:52   
+=============================
+*/
