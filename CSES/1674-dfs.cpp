@@ -30,7 +30,7 @@
 #define enddddd return 0; }
 #define STD using namespace std;
 #define PTK "PTK"
-#define FILE "1674"
+#define FILE "1674-dfs"
 STD
 template<class X, class Y>
     bool maximize(X &x, const Y &y) {
