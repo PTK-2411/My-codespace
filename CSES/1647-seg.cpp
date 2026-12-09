@@ -49,9 +49,18 @@ template<class X, class Y>
         return false;
     }
 
-const int LimN = 1e7 + 5;
-ll node[LimN];
-ll n, q;
+const int LimN = 2e5 + 5;
+ll node[LimN * 4], n, q, a[LimN];
+void build (ll id, ll l, ll r) {
+    if (l == r) {
+        node[id] = a[l];
+        return;
+    }
+    ll mid = (l + r) / 2;
+    build (id * 2, l, mid);
+    build (id * 2 + 1, mid + 1, r);
+    node[id] = min(node[id * 2], node[id * 2 +1]);
+}
 void update(ll id, ll l, ll r, ll pos, ll val) {
     if (pos < l || r < pos) return;
     if (l == r) {
@@ -70,13 +79,12 @@ ll getmin(ll id, ll l, ll r, ll u, ll v) {
     return min(getmin(id * 2, l, mid, u, v), getmin(id * 2 + 1, mid + 1, r, u, v));
 }
 void solve(){
-    FOR (i, 0, 1e7) node[i] = 1e18;
     cin >> n >> q;
     FOR (i, 1, n) {
-        ll x;
-        cin >> x;
-        update(1, 1, n, i, x);
+        cin >> a[i];
+        // update(1, 1, n, i, a[i]);
     }
+    build (1, 1, n);
     while (q--) {
         ll a, b;
         cin >> a >> b;
