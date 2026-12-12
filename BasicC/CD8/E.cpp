@@ -1,0 +1,104 @@
+/*
+=============================
+      Author: PTKhoa      
+ https://github.com/PTK-2411 
+     20:53:46 10/12/2026     
+=============================
+*/
+
+#include <bits/stdc++.h>
+#define ll long long
+// #define int long long
+#define str string
+#define pairii pair <int, int>
+#define pairll pair <ll, ll>
+#define msi multiset <int>
+#define msl multiset <ll>
+#define veci vector <int>
+#define vecl vector <ll>
+#define FOR(i, start, ed) for (int i = start; i <= ed; i++)
+#define FORR(i, start, ed) for (int i = start; i >= ed; i--)
+#define fi first
+#define se second
+#define pb push_back
+#define all(x) x.begin(),x.end()
+#define endl '\n'
+#define INF LLONG_MAX
+#define Sort(arr, start, end) sort (arr + start, arr + end);
+#define Sortr(arr, start, end) sort (arr + start, arr + end, greater<ll>());
+#define ptkqualaga signed main(){ ios_base::sync_with_stdio(0); cin.tie(0); cout.tie(0); if (fopen (PTK".inp", "r")) { freopen (PTK".inp", "r", stdin); freopen (PTK".out", "w", stdout); } if (fopen (FILE".inp", "r")) { freopen (FILE".inp", "r", stdin); freopen (FILE".out", "w", stdout); }
+#define enddddd return 0; }
+#define STD using namespace std;
+#define PTK "PTK"
+#define FILE "E"
+STD
+template<class X, class Y>
+    bool maximize(X &x, const Y &y) {
+        if (x < y) {
+            x = y;
+            return true;
+        }
+        return false;
+    }
+template<class X, class Y>
+    bool minimize(X &x, const Y &y) {
+        if (x > y) {
+            x = y;
+            return true;
+        }
+        return false;
+    }
+
+const int LimN = 2e5 + 5;
+msl l, r;
+ll n, a[LimN], cnt[LimN];
+void balance () {
+    while (l.size() > r.size() + 1) {
+        auto it = prev(l.end());
+        r.insert(*it);
+        l.erase(it);
+    } 
+    while (l.size() < r.size()) {
+        auto it = r.begin();
+        l.insert(*it);
+        r.erase(it);
+    } 
+}
+void add (ll n) {
+    if (l.empty() || n <= *l.rbegin()) l.insert(n);
+    else r.insert(n);
+    balance();
+}
+void remove (ll n) {
+    auto it = l.find(n);
+    if (it != l.end()) l.erase(it);
+    else {
+        it = r.find(n);
+        if (it != r.end()) r.erase(it);
+    }
+    balance();
+}
+ll get_median() {
+    return *l.rbegin();
+}
+void solve(){
+    cin >> n;
+    FOR (i, 1, n) {
+        cin >> a[i];
+    }
+    FOR (i, 1, n) {
+        ll ans = 0;
+        FORR (st, i, 1) {
+            l.clear(), r.clear();
+            FOR (ed, st, n) {
+                add(a[ed]);
+                if (ed >= i && get_median() == a[i]) ans++;
+            }
+        }
+        cout << ans << ' ';
+    }
+}
+ptkqualaga
+    int numtest = 1; // cin>>numtest;
+    while(numtest--) solve();
+enddddd

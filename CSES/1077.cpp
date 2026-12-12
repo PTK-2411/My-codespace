@@ -53,49 +53,32 @@ const int LimN = 1e5 + 5;
 msl l, r;
 ll suml = 0, sumr = 0;
 void balance() {
-    while (true) {
-        if (!l.empty() && !r.empty() && *l.rbegin() > *r.begin()) {
-            ll max_l = *l.rbegin();
-            ll min_r = *r.begin();
-            l.erase(prev(l.end()));
-            r.erase(r.begin());
-            suml -= max_l;
-            sumr -= min_r;
-            l.insert(min_r);
-            r.insert(max_l);
-            suml += min_r;
-            sumr += max_l;
-        }
-        else if (l.size() > r.size() + 1) {
-            ll val = *l.rbegin();
-            l.erase(prev(l.end()));
-            suml -= val;
-            r.insert(val);
-            sumr += val;   
-        }
-        else if (l.size() < r.size()) {
-            ll val = *r.begin();
-            r.erase(r.begin());
-            l.insert(val);
-            suml += val;
-            sumr -= val;
-        }
-        else break;
-    }
+    while (l.size() > r.size() + 1) {
+        auto it = prev(l.end());
+        r.insert(*it);
+        sumr += *it;
+        l.erase(it);
+        suml -= *it;
+    } 
+    while (l.size() < r.size()) {
+        auto it = r.begin();
+        l.insert(*it);
+        suml += *it;
+        r.erase(it);
+        sumr -= *it;
+    } 
 }
-
-void add (ll n) {
-    if (l.size() <= r.size()) {
+void add(ll n) {
+    if (l.empty() || n <= *l.rbegin()) {
         l.insert(n);
         suml += n;
-    }
-    else {
+    } else {
         r.insert(n);
         sumr += n;
     }
     balance();
 }
-void eraser(ll n) {
+void remove(ll n) {
     auto it = l.find(n);
     if (it != l.end()) {
         l.erase(it);
@@ -123,7 +106,7 @@ void solve() {
         if (i >= k) {
             ll m = get_median();
             cout << (m * l.size() - suml) + (sumr - m * r.size()) << ' ';
-            eraser(a[i - k + 1]);
+            remove(a[i - k + 1]);
         }
     }
 }

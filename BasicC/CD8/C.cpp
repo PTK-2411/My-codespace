@@ -52,33 +52,24 @@ template<class X, class Y>
 const int LimN = 2e5 + 5;
 msl l, r;
 ll n, k, a[LimN], cnt[LimN];
-void balance() {
-    while(true) {
-        if (!l.empty() && !r.empty() && *l.rbegin() > *r.begin()) {
-            ll max_l = *l.rbegin();
-            ll min_r = *r.begin();
-            l.erase(prev(l.end()));
-            r.erase(r.begin());
-            l.insert(min_r);
-            r.insert(max_l);
-        }
-        else if (l.size() > r.size() + 1) {
-            r.insert(*l.rbegin());
-            l.erase(prev(l.end()));
-        }
-        else if (l.size() < r.size()) {
-            l.insert(*r.begin());
-            r.erase(r.begin());
-        }
-        else break;
-    }
-}   
+void balance () {
+    while (l.size() > r.size() + 1) {
+        auto it = prev(l.end());
+        r.insert(*it);
+        l.erase(it);
+    } 
+    while (l.size() < r.size()) {
+        auto it = r.begin();
+        l.insert(*it);
+        r.erase(it);
+    } 
+}
 void add (ll n) {
     if (l.empty() || n <= *l.rbegin()) l.insert(n);
     else r.insert(n);
     balance();
 }
-void eraser (ll n) {
+void remove (ll n) {
     auto it = l.find(n);
     if (it != l.end()) l.erase(it);
     else {
@@ -97,7 +88,7 @@ void solve(){
         add(a[i]);
         if (i >= k) {
             cnt[get_median()]++;
-            eraser(a[i - k + 1]);
+            remove(a[i - k + 1]);
         }
     }
     FOR (i, 1, n) {
